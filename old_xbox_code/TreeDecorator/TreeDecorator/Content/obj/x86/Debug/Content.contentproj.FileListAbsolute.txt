@@ -1,0 +1,1 @@
+c:\Transfer\Visual Studio Projects\xbox\TreeDecorator\TreeDecorator\Content\obj\x86\Debug\ResolveAssemblyReference.cache
