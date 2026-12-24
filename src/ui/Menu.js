@@ -7,6 +7,11 @@ const DIRS = { [UP]: [0, -1], [DOWN]: [0, 1], [LEFT]: [-1, 0], [RIGHT]: [1, 0] }
 const KEYS = { ArrowUp: UP, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowRight: RIGHT, Enter: A, ' ': A, Escape: B, Backspace: B };
 const REPEAT_FIRST = 400, REPEAT_NEXT = 140; // ms, while a direction is held
 
+//  A page can only close its own window when it runs as an app: the Steam launcher opens ?app, and
+//  an installed PWA is standalone. In a normal browser tab there is no Quit.
+const canQuit = new URLSearchParams(window.location.search).has('app')
+    || window.matchMedia('(display-mode: standalone)').matches;
+
 const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -103,6 +108,7 @@ export class Menu {
             this.button('Load', () => this.showLoad()),
             this.button('Reset', () => this.reset())
         ];
+        if (canQuit) items.push(this.button('Quit', () => this.quit()));
         const list = el('div', 'menu-list');
         list.append(...items);
         const status = el('p', 'menu-status', message);
@@ -190,6 +196,16 @@ export class Menu {
         };
         if (!this.tree.isDirty()) return clear();
         this.showConfirm('Clear the tree? It has unsaved changes.', 'Reset', clear, () => this.showMain('', 'Reset'));
+    }
+
+    quit() {
+        const exit = () => {
+            window.close();
+            //  Still here? The browser refused
+            setTimeout(() => this.showMain('Close this window to quit', 'Quit'), 1000);
+        };
+        if (!this.tree.isDirty()) return exit();
+        this.showConfirm('Quit? This tree has unsaved changes.', 'Quit', exit, () => this.showMain('', 'Quit'));
     }
 
     //  ---- Input ----

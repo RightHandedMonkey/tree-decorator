@@ -15,7 +15,7 @@ Decorate your own Christmas tree and enjoy festive music!
 | Move | Left stick | Arrow keys | Move |
 | Garland | Hold A | Hold G | Hold left button |
 | Ornament | B | O | Right click |
-| Menu (save, load, reset) | Start | Esc | ☰ Menu button |
+| Menu (save, load, reset, quit) | Start | Esc | ☰ Menu button |
 
 ## Tech Stack
 - Phaser 3
