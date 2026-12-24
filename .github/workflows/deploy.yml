@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,6 +37,12 @@ jobs:
         with:
           path: './dist'
 
+  # Separate job, so "Re-run failed jobs" retries the deploy with the artifact already uploaded.
+  # In a single job a re-run uploads a second one, and deploy-pages refuses to pick between them.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
