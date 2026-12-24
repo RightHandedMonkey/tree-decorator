@@ -67,9 +67,9 @@ def decorated_trees():
     for ax, ay, by, hw, s in ((173, 154, 480, 108, .8), (625, 154, 480, 108, .8), (405, 110, 505, 140, 1)):
         clip = img.getchannel("A")
         deco = Image.new("RGBA", img.size)
-        for f0, f1 in ((.30, .40), (.56, .66), (.80, .90)):
+        for f0, f1, left, right in ((.30, .40, 1.3, 1.2), (.56, .66, 1.25, 1.12), (.80, .90, 1.02, .98)):
             y0, y1 = ay + (by - ay) * f0, ay + (by - ay) * f1
-            garland(deco, (ax - hw * f0 * 1.3) * K, y0 * K, (ax + hw * f1 * 1.2) * K, y1 * K, 14 * K * s, 2.6 * K * s)
+            garland(deco, (ax - hw * f0 * left) * K, y0 * K, (ax + hw * f1 * right) * K, y1 * K, 14 * K * s, 2.6 * K * s)
         deco.putalpha(ImageChops.multiply(deco.getchannel("A"), clip))
         img.alpha_composite(deco)
         n = 0
