@@ -82,7 +82,7 @@ export class TreeScene extends Scene {
                 this.setupGamepadListeners();
             });
         } else {
-            this.pad = this.input.gamepad.getPad(0);
+            this.pad = this.input.gamepad.getAll()[0];
             this.setupGamepadListeners();
         }
 

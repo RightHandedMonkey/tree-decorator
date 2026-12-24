@@ -22,10 +22,22 @@ export class Boot extends Scene
 
         // this.scene.start('Preloader');
 
-        this.input.once('pointerdown', () => {
+        this.add.text(400, 300, 'Press any button, key or click to start', {
+            font: '28px sans-serif', color: '#ffffff'
+        }).setOrigin(0.5);
 
+        //  Wait for input so browsers allow the music to play
+        let started = false;
+        const start = () => {
+            if (started) return;
+            started = true;
             this.scene.start('Preloader');
+        };
 
-        });
+        this.input.once('pointerdown', start);
+        this.input.keyboard.once('keydown', start);
+        //  Browsers reveal a gamepad on its first button press, and Phaser drops that press's 'down' event
+        this.input.gamepad.once('connected', start);
+        this.input.gamepad.once('down', start);
     }
 }
