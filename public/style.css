@@ -13,3 +13,126 @@ body {
     justify-content: center;
     align-items: center;
 }
+
+/* Menu (src/ui/Menu.js) */
+.menu-button,
+.menu-overlay button {
+    font: inherit;
+    color: #ffe9b0;
+    background: #7a0f1c;
+    border: 0.12em solid #c9973f;
+    border-radius: 0.5em;
+    cursor: pointer;
+}
+
+.menu-button {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    padding: 0.4em 0.8em;
+    font: 16px Georgia, 'DejaVu Serif', serif;
+    opacity: 0.75;
+}
+
+.menu-button:hover {
+    opacity: 1;
+}
+
+.menu-button[hidden],
+.menu-overlay[hidden] {
+    display: none;
+}
+
+.menu-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(20, 0, 5, 0.6);
+    font: clamp(14px, min(2.6vh, 3.6vw), 40px) Georgia, 'DejaVu Serif', serif;
+}
+
+.menu-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1em;
+    max-width: 94vw;
+    max-height: 92vh;
+    padding: 1.4em 2em;
+    color: #fff3d6;
+    background: linear-gradient(#a3182a, #5c0915);
+    border: 0.15em solid #c9973f;
+    border-radius: 1em;
+    box-shadow: 0 0.5em 2em rgba(0, 0, 0, 0.6);
+}
+
+.menu-panel h1 {
+    margin: 0;
+    max-width: 22em;
+    font-size: 1.5em;
+    text-align: center;
+    color: #ffd978;
+}
+
+.menu-overlay button {
+    padding: 0.5em 1.4em;
+}
+
+.menu-overlay button:focus {
+    color: #4a0710;
+    background: #ffd978;
+    outline: 0.15em solid #ffffff;
+    outline-offset: 0.1em;
+}
+
+.menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    width: 14em;
+}
+
+.menu-row {
+    display: flex;
+    gap: 1em;
+}
+
+.menu-status {
+    margin: 0;
+    max-width: 22em;
+    min-height: 1.3em;
+    text-align: center;
+}
+
+.menu-saves {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 13em));
+    gap: 0.8em;
+    padding: 0.4em;
+    overflow-y: auto;
+    scrollbar-color: #c9973f transparent;
+}
+
+.menu-overlay .menu-save {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    align-items: center;
+    padding: 0.5em;
+}
+
+.menu-save img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.3em;
+}
+
+@media (max-width: 600px) {
+    .menu-saves {
+        grid-template-columns: repeat(2, minmax(0, 13em));
+    }
+}

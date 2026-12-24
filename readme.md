@@ -6,8 +6,16 @@ Decorate your own Christmas tree and enjoy festive music!
 - Choose from various ornaments
 - Drape golden garland
 - Festive background music
-- Save your decorated tree (Screenshot)
+- Save trees and load them again from a list with previews and dates (kept in your browser)
 - PWA support (Install on your device)
+
+## Controls
+| | Gamepad | Keyboard | Mouse |
+|---|---|---|---|
+| Move | Left stick | Arrow keys | Move |
+| Garland | Hold A | Hold G | Hold left button |
+| Ornament | B | O | Right click |
+| Menu (save, load, reset) | Start | Esc | ☰ Menu button |
 
 ## Tech Stack
 - Phaser 3

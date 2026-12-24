@@ -1,5 +1,6 @@
 
 import { Scene } from 'phaser';
+import { Menu } from '../ui/Menu';
 
 export class TreeScene extends Scene {
     constructor() {
@@ -12,6 +13,8 @@ export class TreeScene extends Scene {
         this.ornamentSize = 30;
         this.ornamentIndex = 0;
         this.maxOrnaments = 21; // Based on C# array size
+        this.ornaments = [];
+        this.dirty = false; // decorated since the last save, load or reset
 
         // Backdrop
         const backdrop = this.add.image(400, 300, 'backdrop');
@@ -89,6 +92,27 @@ export class TreeScene extends Scene {
         // Debug Text
         this.debugText = this.add.text(10, 10, '', { font: '16px Courier', fill: '#00ff00' });
         this.debugText.setVisible(false);
+
+        // Menu (Start button, Esc or the on-screen button)
+        this.menu = new Menu({
+            isDirty: () => this.dirty,
+            markSaved: () => { this.dirty = false; },
+            capture: () => this.captureTree(),
+            apply: (save) => this.applyTree(save),
+            reset: () => this.resetTree(),
+            onOpen: () => {
+                this.cursorSprite.setVisible(false);
+                this.scene.pause();
+            },
+            onClose: () => {
+                this.input.keyboard.resetKeys(); // keys released while paused would still count as held
+                this.cursorSprite.setVisible(true);
+                this.scene.resume();
+            }
+        });
+        this.input.keyboard.on('keydown-ESC', (event) => {
+            if (!event.repeat) this.menu.open();
+        });
     }
 
     setupGamepadListeners() {
@@ -101,8 +125,11 @@ export class TreeScene extends Scene {
                 this.ornamentIndex = (this.ornamentIndex + 1) % this.maxOrnaments;
                 this.addOrnament(this.cursorSprite.x, this.cursorSprite.y);
             }
-            // D-Pad Down (Index 13) or Start (Index 9) for Debug? 
-            // Original was D-Pad Down.
+            // Start (Index 9) for the menu
+            if (index === 9) {
+                this.menu.open();
+            }
+            // D-Pad Down (Index 13) for Debug
             if (index === 13) {
                 this.debugText.setVisible(!this.debugText.visible);
             }
@@ -195,10 +222,65 @@ export class TreeScene extends Scene {
 
         // Draw it to the layer
         this.garlandLayer.draw(this.garlandBrush);
+        this.dirty = true;
     }
 
-    addOrnament(x, y) {
-        const orn = this.add.image(x, y, 'ornaments', this.ornamentIndex);
+    addOrnament(x, y, frame = this.ornamentIndex) {
+        const orn = this.add.image(x, y, 'ornaments', frame);
         orn.setOrigin(0.5, 0.5);
+        this.ornaments.push({ x, y, frame, image: orn });
+        this.dirty = true;
+    }
+
+    resetTree() {
+        this.garlandLayer.clear();
+        this.ornaments.forEach(({ image }) => image.destroy());
+        this.ornaments = [];
+        this.dirty = false;
+    }
+
+    // Everything a save needs: garland as a PNG, ornament positions, and a small preview picture
+    async captureTree() {
+        const toBlob = (image, width, height, type, quality) => new Promise((resolve, reject) => {
+            if (!image) return reject(new Error('could not capture the picture'));
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(image, 0, 0, width, height);
+            canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('could not encode the picture'))), type, quality);
+        });
+
+        const debugVisible = this.debugText.visible;
+        this.debugText.setVisible(false);
+        const screen = await new Promise((resolve) => this.game.renderer.snapshot(resolve));
+        this.debugText.setVisible(debugVisible);
+        const garland = await new Promise((resolve) => this.garlandLayer.snapshot(resolve));
+
+        return {
+            preview: await toBlob(screen, 400, 300, 'image/jpeg', 0.85),
+            garland: await toBlob(garland, 800, 600, 'image/png'),
+            ornaments: this.ornaments.map(({ x, y, frame }) => ({ x, y, frame }))
+        };
+    }
+
+    async applyTree(save) {
+        // Decode first, so a bad save leaves the current tree alone
+        const url = URL.createObjectURL(save.garland);
+        const image = new Image();
+        image.src = url;
+        try {
+            await image.decode();
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+
+        this.resetTree();
+        this.textures.addImage('saved-garland', image);
+        const stamp = this.make.image({ key: 'saved-garland' }, false).setOrigin(0, 0);
+        this.garlandLayer.draw(stamp);
+        stamp.destroy();
+        this.textures.remove('saved-garland');
+        save.ornaments.forEach(({ x, y, frame }) => this.addOrnament(x, y, frame));
+        this.dirty = false;
     }
 }
